@@ -98,12 +98,12 @@ LinkedListErr linkedlist_append(LinkedList *ll, void *data) {
     return LLIST_OK;
 }
 
-LinkedListErr linkedlist_get(const LinkedList *ll, size_t index, void *out) {
+LinkedListErr linkedlist_get(const LinkedList *ll, size_t index, void *val) {
     if (ll == NULL) {
         return LLIST_NULL;
     }
 
-    if (out == NULL) {
+    if (val == NULL) {
         return LLIST_NULL_ARG;
     }
 
@@ -116,7 +116,7 @@ LinkedListErr linkedlist_get(const LinkedList *ll, size_t index, void *out) {
         current = current->next;
     }
 
-    memcpy(out, current->data, ll->elem_size);
+    memcpy(val, current->data, ll->elem_size);
 
     return LLIST_OK;
 }
@@ -150,6 +150,46 @@ LinkedListErr linkedlist_delete(LinkedList *ll, size_t index) {
     free(current->data);
     free(current);
     ll->len = ll->len - 1;
+
+    return LLIST_OK;
+}
+
+LinkedListErr linkedlist_insert(LinkedList *ll, size_t index, void *val) {
+    if (ll == NULL) {
+        return LLIST_NULL;
+    }
+
+    if (index >= ll->len) {
+        return LLIST_OUT_OF_BOUNDS;
+    }
+
+    Node *new_node = malloc(sizeof(Node));
+    if (new_node == NULL) {
+        return LLIST_ALLOC;
+    }
+
+    new_node->data = malloc(ll->elem_size);
+    if (new_node->data == NULL) {
+        free(new_node);
+        return LLIST_ALLOC;
+    }
+
+    memcpy(new_node->data, val, ll->elem_size);
+
+    Node *current = ll->head;
+    for (size_t i = 0; i < ll->len; i++) {
+        current = current->next;
+    }
+    
+    // is head
+    if (current == NULL) {
+        ll->head = new_node;
+        ll->head->next = NULL;
+    } else { // also works for the end althoug append should be used for that i guess
+        Node *next = current->next;
+        current->next = new_node;
+        new_node->next = next;
+    }
 
     return LLIST_OK;
 }
