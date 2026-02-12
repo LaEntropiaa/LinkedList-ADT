@@ -22,5 +22,6 @@ LinkedListErr linkedlist_delete(LinkedList *ll, size_t index);
 LinkedListErr linkedlist_pop(LinkedList *ll, size_t index, void *out);
 LinkedListErr linkedlist_insert(LinkedList *ll, size_t index, void *out);
 LinkedListErr linkedlist_get(const LinkedList *ll, size_t index, void *out);
+LinkedListErr linkedlist_len(const LinkedList *ll, size_t *out);
 
 #endif /* ifndef LINKEDLIST_H */

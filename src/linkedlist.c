@@ -120,3 +120,45 @@ LinkedListErr linkedlist_get(const LinkedList *ll, size_t index, void *out) {
 
     return LLIST_OK;
 }
+
+LinkedListErr linkedlist_delete(LinkedList *ll, size_t index) {
+    if (ll == NULL) {
+        return LLIST_NULL;
+    }
+
+    if (index >= ll->len) {
+        return LLIST_OUT_OF_BOUNDS;
+    }
+
+    Node *before = NULL;
+    Node *current = ll->head;
+    for (size_t i = 0; i < index; i++) {
+        before = current;
+        current = current->next;
+    }
+
+    // Take the node OUT of the list, if before is NULL that means
+    // is the head we are talking about so the change is different
+    if (before == NULL) {
+        ll->head = current->next;
+    } else {
+        // If its last current-next is just NULL so is okay
+        before->next = current->next;
+    }
+
+    // Fuck them dangling pointers
+    free(current->data);
+    free(current);
+    ll->len = ll->len - 1;
+
+    return LLIST_OK;
+}
+
+LinkedListErr linkedlist_len(const LinkedList *ll, size_t *out) {
+    if (ll == NULL) {
+        return LLIST_NULL;
+    }
+
+    *out = ll->len;
+    return LLIST_OK;
+}
