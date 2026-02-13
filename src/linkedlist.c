@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <strings.h>
 
 typedef struct Node {
     void *data;
@@ -159,7 +160,7 @@ LinkedListErr linkedlist_insert(LinkedList *ll, size_t index, void *val) {
         return LLIST_NULL;
     }
 
-    if (index >= ll->len) {
+    if (index > ll->len) {
         return LLIST_OUT_OF_BOUNDS;
     }
 
@@ -175,21 +176,24 @@ LinkedListErr linkedlist_insert(LinkedList *ll, size_t index, void *val) {
     }
 
     memcpy(new_node->data, val, ll->elem_size);
-
-    Node *current = ll->head;
-    for (size_t i = 0; i < ll->len; i++) {
-        current = current->next;
-    }
     
     // is head
-    if (current == NULL) {
+    if (index == 0) {
+        new_node->next = ll->head;
         ll->head = new_node;
-        ll->head->next = NULL;
     } else { // also works for the end althoug append should be used for that i guess
+        Node *current = ll->head;
+
+        for (size_t i = 0; i < index; i++) {
+            current = current->next;
+        }
+
         Node *next = current->next;
         current->next = new_node;
         new_node->next = next;
     }
+
+    ll->len = ll->len + 1;
 
     return LLIST_OK;
 }
